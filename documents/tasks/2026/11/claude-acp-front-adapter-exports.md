@@ -1,6 +1,6 @@
 ---
 date: "2026-11-29"
-status: in progress
+status: done
 implements: [FR-L39, FR-L46]
 tags: [acp, claude, front, release]
 related_tasks: []
@@ -104,7 +104,8 @@ engine `flowai-workflow` 0.16.0 runs every agent through this front.
 - [x] Release steps for the operator written out: branch, version, exact
       `deno publish` / merge commands, which consumers pick it up
       (`flowai-workflow` `^1` lock).
-- [ ] Fix branch(es) pushed to `origin` (never `main`).
+- [x] Fix branch(es) pushed to `origin` (never `main`).
+      Evidence: pushed by the operator 2026-11-29; `origin/claude/claude-acp-front-exports-4903e6` = 2718f47, `origin/claude/claude-acp-front-exports-1x` = 27c9fff (`git fetch` + `rev-parse`).
 
 ## Solution
 
@@ -171,9 +172,9 @@ passed).
 
 ## Status
 
-- State: blocked on operator
-- Needs from the operator: push both fix branches (`git -C /Users/korchasa/www/flowai/ai-ide-cli push -u origin claude/claude-acp-front-exports-4903e6 claude/claude-acp-front-exports-1x`) — refused to this session by the auto-mode guard; then the release steps above
-- Not verified: the ratatoskr lock-refresh recipe; the other Claude ACP e2e files (content, resume, retry, capabilities, commands) under a real login — the manager ran only the start + smoke tests
-- Branch: claude/claude-acp-front-exports-4903e6 (3.x) and claude/claude-acp-front-exports-1x (1.x); committed; not pushed; not merged. The 1.x copy of this task file still shows the previous status
+- State: done
+- Needs from the operator: the release itself — merge the 3.x branch into `main` (CI publishes 3.0.4) and publish 1.2.2 by hand, per "Release steps"
+- Not verified: the ratatoskr lock-refresh recipe; the other Claude ACP e2e files (content, resume, retry, capabilities, commands) under a real login
+- Branch: claude/claude-acp-front-exports-4903e6 (3.x) and claude/claude-acp-front-exports-1x (1.x); committed; pushed (2718f47 / 27c9fff) — this status commit is local only; not merged. The 1.x copy of this task file shows an older status
 - Told directly by the operator: variant = run the adapter bin; version = minor pin ~0.113.0
-- Updated: 2026-11-29 19:06 EET
+- Updated: 2026-11-29 19:13 EET
