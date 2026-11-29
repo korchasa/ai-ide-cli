@@ -1,0 +1,85 @@
+---
+date: "2026-11-29"
+status: to do
+implements: []
+tags: [acp, claude, front, release]
+related_tasks: []
+# Manager's task file (another repository):
+# /Users/korchasa/www/sandbox/ratatoskr/documents/tasks/2026/11/the-pipeline-runs-on-claude.md
+---
+
+# The Claude ACP front fails to load claude-agent-acp 0.103+
+
+## Goal
+
+The `claude` runtime over ACP starts again for every consumer of
+`@korchasa/ai-ide-cli`, whatever the newest `claude-agent-acp` on npm is.
+Unblocks ratatoskr's move from codex to Claude (manager task above): its
+engine `flowai-workflow` 0.16.0 runs every agent through this front.
+
+## Overview
+
+### Context
+
+- Symptom (ratatoskr bench, 2026-11-29, ai-ide-cli 1.0.0):
+  `[ERR_PACKAGE_PATH_NOT_EXPORTED] Package subpath './dist/index.js' is not
+  defined by "exports" in '.../@agentclientprotocol/claude-agent-acp/0.113.0/package.json'
+  imported from 'https://jsr.io/@korchasa/ai-ide-cli/1.0.0/runtime/acp/fronts/claude.ts'`.
+- Cause: `runtime/acp/fronts/claude.ts:17` imports
+  `@agentclientprotocol/claude-agent-acp/dist/index.js` with range `0.x`.
+  Adapter ≤0.102.0 exports `./*`; 0.103.0+ exports only `.` and
+  `./package.json`. 0.113.0 (published 2026-11-26) is what resolves now.
+- 0.113.0's root exports `serveAcp`; its `dist/index.js` also calls
+  `applyManagedPolicyEnv`, `acpProtocolsFromEnv`, `claudeCliPath`.
+  0.102.0 takes its CLI path from env `CLAUDE_CODE_EXECUTABLE` or its bundled CLI.
+- The front is spawned as `deno run -A https://jsr.io/@korchasa/ai-ide-cli/<v>/runtime/acp/fronts/claude.ts`.
+  Deno does not read the consumer's `deno.json`/`deno.lock` for a remote main
+  module, so a consumer cannot pin the adapter itself (verified: a pin in
+  ratatoskr's lock had no effect; it worked only with explicit
+  `--config`/`--lock`).
+- Affected releases: every JSR version checked (0.10.x, 1.0.0–1.2.1,
+  2.0.0, 2.1.0, 3.0.0–3.0.3) has the same import.
+- Release lines: CI publishes to JSR only on push to `main` (3.x). A 1.x patch
+  (e.g. 1.2.2) needs a manual `deno publish` by the operator.
+  `flowai-workflow` depends on `jsr:@korchasa/ai-ide-cli@^1`.
+
+### Current State
+
+- Branch `fix/claude-acp-front-exports` cut from `main` (3.0.3). A 1.x fix
+  needs its own branch from tag `v1.2.1`; carry this task file over.
+- `scripts/tasks-overview.py` in the main checkout is untracked and belongs
+  to someone else.
+
+### Constraints
+
+- Variants first: study the front, the spawn path and both adapter
+  versions, then present the variants to the operator (each with Суть,
+  Плюсы, Минусы, Риски, Подходит, then trade-offs and a recommendation) and
+  wait for the choice before writing code.
+- Each fix keeps the claude front pinned to a behaviour the tests check; no
+  open `0.x` range that a future npm release can break again.
+- TDD; `deno task check` green before any commit.
+- No JSR publish, no push to `main`, no tags: release steps go to the
+  operator as ready commands.
+
+## Definition of Done
+
+- [ ] Variants presented to the operator; the chosen one recorded under
+      `Told directly by the operator`.
+- [ ] A test fails on the current front for the reason above and passes
+      after the fix (name the test).
+- [ ] The front starts a real Claude session (`deno task e2e:claude` or the
+      smoke script; state which, with output).
+- [ ] `deno task check` green on every branch the fix lands on.
+- [ ] Release steps for the operator written out: branch, version, exact
+      `deno publish` / merge commands, which consumers pick it up
+      (`flowai-workflow` `^1` lock).
+- [ ] Fix branch(es) pushed to `origin` (never `main`).
+
+## Solution
+
+To be filled after the operator picks a variant.
+
+## Told directly by the operator
+
+## Follow-ups
