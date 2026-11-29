@@ -1782,8 +1782,15 @@ subprocess wrapper. One implementation
   prompt response lands and waits for the second to reach it before it
   queues turn-end.
 - `runtime/acp/fronts.ts` — frozen `Record<RuntimeId, AcpFrontLauncher>`
-  registry. Claude / Codex piloted via `<deno> run -A` on a bundled
-  entry module, where `<deno>` is `resolveDenoCli(Deno.execPath())`:
+  registry. Claude piloted via `<deno> run -A --no-config
+  npm:@agentclientprotocol/claude-agent-acp@~0.113.0` — the adapter's
+  package `bin`, which npm `exports` does not govern (0.103.0+ export
+  only `.` + `./package.json`, so the former deep import of
+  `dist/index.js` failed with `ERR_PACKAGE_PATH_NOT_EXPORTED`);
+  `--no-config` keeps any `deno.json` / `deno.lock` (caller cwd, this
+  repo's tests) from choosing another adapter; the version lives only in
+  the `CLAUDE_ADAPTER` constant. Codex piloted via `<deno> run -A` on a
+  bundled entry module (`fronts/codex.ts`), where `<deno>` is `resolveDenoCli(Deno.execPath())`:
   the running executable when its name is `deno` / `deno.*`, else the
   bare `deno` for PATH lookup — a `deno compile` consumer's
   `execPath` is its own binary and cannot `run`. `spawnClient`
@@ -1793,13 +1800,12 @@ subprocess wrapper. One implementation
   For `codex` it also passes the requested model to
   `codexThreadStartEnv`, so the front starts with it in `CODEX_CONFIG`
   and its `thread/start` opens on that model (FR-L47).
-  The entry module resolves npm
-  packages by RANGE, not by pin (FR-L46:
-  `@agentclientprotocol/claude-agent-acp@0.x`,
-  `@agentclientprotocol/codex-acp@^2.0.1` — successor to the deprecated
-  `@zed-industries/codex-acp`, FR-L43 — each range floored at the lowest
+  Versions (FR-L46): Claude pins the adapter MINOR (`~0.N.P`, `0.y`
+  minors may break); the codex entry module resolves
+  `@agentclientprotocol/codex-acp@^2.0.1` by RANGE — successor to the
+  deprecated `@zed-industries/codex-acp`, FR-L43 — floored at the lowest
   API-compatible front and open to the next major, so a newer front and
-  the IDE core it embeds arrive through the consumer's lock refresh); OpenCode piloted via the
+  the IDE core it embeds arrive through the consumer's lock refresh; OpenCode piloted via the
   locally-installed `opencode acp` subcommand; Cursor wired but
   `pilot: false` until `cursor-agent` becomes part of the validation
   matrix. The `AcpFrontLauncher` interface is re-exported from

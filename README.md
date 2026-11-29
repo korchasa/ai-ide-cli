@@ -411,15 +411,20 @@ classification — only the wire dialect changes (FR-L39).
 
 Three pilots validated end-to-end against real binaries:
 
-- **claude** — `@agentclientprotocol/claude-agent-acp@0.x`.
-- **codex** — `@agentclientprotocol/codex-acp@^2.0.1`.
+- **claude** — `@agentclientprotocol/claude-agent-acp@~0.113.0`,
+  started as `deno run -A --no-config npm:@agentclientprotocol/claude-agent-acp@~0.113.0`
+  (the package's own `claude-agent-acp` bin). The adapter is `0.y` and
+  ships a minor almost daily, so the minor is pinned and only its
+  patches arrive; a newer minor comes with a release of this library.
+  `--no-config` means no `deno.json` / `deno.lock` changes which adapter
+  runs.
+- **codex** — `@agentclientprotocol/codex-acp@^2.0.1`, started as
+  `deno run -A runtime/acp/fronts/codex.ts`, a one-line entry module
+  whose import resolves through `deno.json`.
 
-  Both are ordinary dependencies of this package: the front is started
-  as `deno run -A runtime/acp/fronts/<runtime>.ts`, a one-line entry
-  module whose import resolves through `deno.json`. No Node and no
-  `npx` anywhere in the spawn path.
+  No Node and no `npx` anywhere in the spawn path.
 
-  **The versions above are floors, not pins (FR-L46).** `deno.json`
+  **The codex version is a floor, not a pin (FR-L46).** `deno.json`
   declares the lowest API-compatible front and leaves the range open up
   to the next major, so a consumer adopts a newer front — and the newer
   IDE core that front embeds — by refreshing its own lock, with no

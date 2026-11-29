@@ -15,10 +15,12 @@
 
 import { assert, assertEquals } from "@std/assert";
 import { getRuntimeAdapter } from "../runtime/index.ts";
+import { getAcpFront } from "../runtime/acp/fronts.ts";
 import { defaultRegistry } from "../process-registry.ts";
 import { e2eAcpEnabled, ONE_WORD_OK } from "./_helpers.ts";
 
 const enabled = await e2eAcpEnabled("claude");
+const claudeFront = getAcpFront("claude");
 
 // FR-L39
 Deno.test({
@@ -57,10 +59,8 @@ Deno.test({
             "--counter",
             counterPath,
             "--",
-            Deno.execPath(),
-            "run",
-            "-A",
-            import.meta.resolve("../runtime/acp/fronts/claude.ts"),
+            claudeFront.cmd,
+            ...claudeFront.args,
           ],
           pilot: true,
         },

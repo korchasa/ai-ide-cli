@@ -2,14 +2,13 @@
  * @module
  * Registry of ACP-front launchers per supported {@link RuntimeId}.
  *
- * The two npm-shipped fronts (Claude, Codex) are launched as real Deno
- * dependencies — `deno run -A ./fronts/<runtime>.ts`, where that entry
- * module carries a single bare import resolved through this package's
- * `deno.json` `imports`. No Node, no `npx`, and the resolved version is
- * pinned by `deno.lock` rather than by whatever the registry serves at
- * spawn time. `deno.json` + `deno.lock` are therefore the ONLY record of
- * which version runs — this module deliberately keeps no copy of it. Cursor and OpenCode wrap a locally-installed binary and
- * have no npm package to pin.
+ * The two npm-shipped fronts run under a Deno CLI, with no Node and no
+ * `npx`. Codex is `deno run -A ./fronts/codex.ts`, an entry module whose
+ * single bare import resolves through this package's `deno.json`
+ * `imports`. Claude is `deno run -A --no-config npm:<adapter>@~0.N.P`: the
+ * adapter's package `bin`, versioned here and nowhere else (see
+ * {@link CLAUDE_ADAPTER}). Cursor and OpenCode wrap a locally-installed
+ * binary and have no npm package to pin.
  *
  * Claude, Codex, and OpenCode are piloted end-to-end (`pilot: true`).
  * Cursor wraps the locally-installed `cursor-agent` binary and stays
@@ -77,8 +76,35 @@ function entryArgs(entry: string): readonly string[] {
 }
 
 /**
- * FR-L46: the two npm fronts are declared in `deno.json` as semver
- * RANGES, not pins — the lowest API-compatible release and no upper
+ * The Claude ACP adapter, run as its package `bin` (`claude-agent-acp`).
+ *
+ * The bin is the interface the adapter promises to ACP clients, and npm
+ * `exports` does not govern it. A deep import of `dist/index.js` broke for
+ * every consumer once adapter 0.103.0 narrowed `exports` to `.` and
+ * `./package.json`; the root export (`serveAcp`) carries none of the
+ * entry's own setup (stdout kept for ACP, managed-policy env, shutdown).
+ *
+ * FR-L46: the adapter is `0.y`, where every minor may break and a new
+ * minor ships almost daily, so the specifier pins the MINOR and takes its
+ * patches (`~0.N.P`). Moving to a newer minor is a release of this library
+ * after `deno task e2e:claude` passes against it.
+ */
+const CLAUDE_ADAPTER = "npm:@agentclientprotocol/claude-agent-acp@~0.113.0";
+
+/**
+ * Argv that runs the Claude adapter's bin under a Deno CLI. `--no-config`
+ * keeps any `deno.json` / `deno.lock` — the caller's cwd, or this
+ * repository's when its own tests run — from choosing another adapter, so
+ * the library's tests run exactly what a JSR consumer runs. `-A`: see
+ * {@link entryArgs}.
+ */
+function claudeAdapterArgs(): readonly string[] {
+  return Object.freeze(["run", "-A", "--no-config", CLAUDE_ADAPTER]);
+}
+
+/**
+ * FR-L46: the Codex front is declared in `deno.json` as a semver
+ * RANGE, not a pin — the lowest API-compatible release and no upper
  * bound below the next major. A consumer therefore picks up a newer
  * front, and the newer IDE core that front embeds, by refreshing its own
  * lock; no release of this library is involved. Deno's npm specifier
@@ -95,7 +121,7 @@ function entryArgs(entry: string): readonly string[] {
 const FRONTS: Readonly<Record<RuntimeId, AcpFrontLauncher>> = Object.freeze({
   claude: {
     cmd: resolveDenoCli(Deno.execPath()),
-    args: entryArgs("./fronts/claude.ts"),
+    args: claudeAdapterArgs(),
     // FR-L45: the front runs the Claude Agent SDK, which spawns the same
     // Claude Code binary as the CLI transport — the switch reaches it and
     // buys the same startup saving. `handshake.ts` merges caller `env` over

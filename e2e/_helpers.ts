@@ -81,6 +81,21 @@ async function doProbe(runtime: RuntimeId): Promise<BinaryProbe> {
 }
 
 /**
+ * Whether `E2E=1` is set and `E2E_RUNTIMES` (empty = all) names `runtime`.
+ * No binary or auth probe — for checks that need neither, such as starting
+ * an npm-shipped ACP front with `--version`.
+ *
+ * @param runtime Runtime to gate.
+ */
+export function e2eRuntimeSelected(runtime: RuntimeId): boolean {
+  if (Deno.env.get("E2E") !== "1") return false;
+  const allowList = (Deno.env.get("E2E_RUNTIMES") ?? "").trim();
+  if (!allowList) return true;
+  const allow = allowList.split(",").map((s) => s.trim()).filter(Boolean);
+  return allow.includes(runtime);
+}
+
+/**
  * Return `true` when the caller opted into e2e runs (`E2E=1`), the runtime
  * passes the `E2E_RUNTIMES` allow-list (or the list is empty), the
  * runtime's binary is on PATH, and the binary is authenticated (FR-L34).
@@ -91,12 +106,7 @@ async function doProbe(runtime: RuntimeId): Promise<BinaryProbe> {
  * @param runtime Runtime to gate.
  */
 export async function e2eEnabled(runtime: RuntimeId): Promise<boolean> {
-  if (Deno.env.get("E2E") !== "1") return false;
-  const allowList = (Deno.env.get("E2E_RUNTIMES") ?? "").trim();
-  if (allowList) {
-    const allow = allowList.split(",").map((s) => s.trim()).filter(Boolean);
-    if (!allow.includes(runtime)) return false;
-  }
+  if (!e2eRuntimeSelected(runtime)) return false;
   const probe = await detectBinary(runtime);
   if (!probe.present) return false;
   await assertAuthenticated(runtime);
@@ -162,12 +172,7 @@ const ACP_REQUIRED_ENV: Partial<Record<RuntimeId, string>> = {
  * @param runtime Runtime to gate.
  */
 export async function e2eAcpEnabled(runtime: RuntimeId): Promise<boolean> {
-  if (Deno.env.get("E2E") !== "1") return false;
-  const allowList = (Deno.env.get("E2E_RUNTIMES") ?? "").trim();
-  if (allowList) {
-    const allow = allowList.split(",").map((s) => s.trim()).filter(Boolean);
-    if (!allow.includes(runtime)) return false;
-  }
+  if (!e2eRuntimeSelected(runtime)) return false;
   const apiEnv = ACP_REQUIRED_ENV[runtime];
   if (apiEnv) {
     const value = Deno.env.get(apiEnv);
