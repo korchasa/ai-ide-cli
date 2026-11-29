@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [3.0.4](https://github.com/korchasa/ai-ide-cli/compare/v3.0.3...v3.0.4) (2026-11-29)
+
+
+### Bug Fixes
+
+* **acp:** run the claude-agent-acp bin, pinned to ~0.113.0 ([b22775f](https://github.com/korchasa/ai-ide-cli/commit/b22775f644f4e36dc43ec71cbc9288d35fc5bc42))
+
+
+### Documentation
+
+* **tasks:** mark the claude acp front task done ([150cb03](https://github.com/korchasa/ai-ide-cli/commit/150cb03750f065bcfcdfc7828cf3434751f6a07c))
+* **tasks:** plan claude acp front fix for adapter 0.103+ exports ([103948c](https://github.com/korchasa/ai-ide-cli/commit/103948ca1140037982d5da792d0ab7eb709027ea))
+* **tasks:** record claude acp front findings and session status ([32cd87d](https://github.com/korchasa/ai-ide-cli/commit/32cd87d249f32157da4ad20637f7c61bbe46dbd8))
+* **tasks:** record the chosen claude acp front fix ([ae50ab4](https://github.com/korchasa/ai-ide-cli/commit/ae50ab4aceb52ec9f5dfdf988533531f8f62acf6))
+* **tasks:** record the real-session ACP e2e evidence ([2718f47](https://github.com/korchasa/ai-ide-cli/commit/2718f47c39a114dd3671ba2af02625fd1566520b))
+* **tasks:** write release steps and update session status ([afbd773](https://github.com/korchasa/ai-ide-cli/commit/afbd7735f354705af7d11b550cc238e4c6af5d57))
+
 ### [3.0.3](https://github.com/korchasa/ai-ide-cli/compare/v3.0.2...v3.0.3) (2026-10-18)
 
 
