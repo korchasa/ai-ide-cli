@@ -50,6 +50,28 @@ engine `flowai-workflow` 0.16.0 runs every agent through this front.
 - `scripts/tasks-overview.py` in the main checkout is untracked and belongs
   to someone else.
 
+### Findings (2026-11-29, this session)
+
+- `deno run -A --no-config --no-lock npm:@agentclientprotocol/claude-agent-acp@0.113.0 --version`
+  → `0.113.0`: the package `bin` (`dist/index.js`) is NOT subject to
+  `exports`, so running the bin works on every release.
+- `import "npm:…@~0.102.0/dist/index.js"` → `0.102.0`; `import "npm:…@0.x/dist/index.js"`
+  → `ERR_PACKAGE_PATH_NOT_EXPORTED` (0.113.0).
+- 0.113.0 root (`.`) exports only `serveAcp` + types. Its `dist/index.js`
+  also redirects `console.*` to stderr, applies managed-policy env
+  (`applyManagedPolicyEnv`, not exported), reads `CLAUDE_AGENT_ACP_PROTOCOL`,
+  `CLAUDE_AGENT_LOGS`, shuts down on `closed`. 0.102.0 root has no `serveAcp`.
+- The repo's own `deno.lock` pins 0.92.0 and Deno reads it for the local
+  entry from any cwd, so local tests never saw the break; only
+  `--no-lock` reproduces the consumer path.
+- Embedded Claude Code: adapter 0.102.0 → SDK 0.3.321 → CLI 2.1.321;
+  0.113.0 → 0.3.331 → 2.1.331 (`CLAUDE_CODE_EXECUTABLE` overrides it).
+- Upstream cadence: 0.103.0–0.113.0 = 11 minors in 16 days (2026-11-10..26).
+- `runtime/acp/fronts.ts` + `fronts/claude.ts` are identical at `v1.2.1`
+  and HEAD, so one patch fits both lines.
+- `@agentclientprotocol/codex-acp` 2.12.1 declares no `exports`; the codex
+  front's deep import works today but has the same exposure.
+
 ### Constraints
 
 - Variants first: study the front, the spawn path and both adapter
@@ -83,3 +105,14 @@ To be filled after the operator picks a variant.
 ## Told directly by the operator
 
 ## Follow-ups
+
+- Codex front (`fronts/codex.ts`) deep-imports `codex-acp/dist/index.js` too; it breaks the same way the day upstream adds an `exports` map.
+
+## Status
+
+- State: blocked on operator
+- Needs from the operator: choose how the claude front loads the adapter (pin ~0.102.0 deep import / run the package bin / public `serveAcp`) and the version policy (minor pin vs open `0.x`, FR-L46)
+- Not verified: no real Claude session started yet on any variant (only `--version` probes)
+- Branch: claude/claude-acp-front-exports-4903e6; task file committed; not pushed; not merged
+- Told directly by the operator: nothing
+- Updated: 2026-11-29 18:46 EET
