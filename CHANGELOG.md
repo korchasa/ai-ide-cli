@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.2.2](https://github.com/korchasa/ai-ide-cli/compare/v1.2.1...v1.2.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **acp:** run the claude-agent-acp bin, pinned to ~0.113.0 ([4c862a0](https://github.com/korchasa/ai-ide-cli/commit/4c862a09ff796d721421f125f5a8c19b9f632e96))
+
+
+### Documentation
+
+* **tasks:** carry the claude acp front task over to 1.x ([9785ef9](https://github.com/korchasa/ai-ide-cli/commit/9785ef9ed5b756c48e4dc0843930cea71c67c678))
+* **tasks:** write release steps and update session status ([27c9fff](https://github.com/korchasa/ai-ide-cli/commit/27c9fff124fb8b29530fadc1001ed2745a6aa2d1))
+
 ### [1.2.1](https://github.com/korchasa/ai-ide-cli/compare/v1.2.0...v1.2.1) (2026-10-18)
 
 
