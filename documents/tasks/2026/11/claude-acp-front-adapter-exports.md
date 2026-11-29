@@ -128,7 +128,28 @@ Variant chosen: run the adapter's package `bin`, minor pinned `~0.113.0`.
    SDS `fronts.ts` entry, README, `runtime/AGENTS.md`.
 5. Same change on 1.x: branch from `v1.2.1`, version 1.2.2.
 
-## Release steps (for the operator)
+## Release steps
+
+Done 2026-11-29 by the session on the operator's word ("do it all
+yourself"):
+
+- 3.x: `main` had no foreign commits; fast-forwarded `origin/main` to
+  150cb03; CI run 46297612143 green, released `v3.0.4` (d5bfe41), JSR
+  `latest` = 3.0.4.
+- 1.x: `chore(release): 1.2.2` (68fac92; changelog links filled in by
+  hand — local standard-version leaves them empty), `deno task check`
+  green, tag `v1.2.2` pushed with the branch, `deno publish` from a
+  terminal tab after the operator's browser approval.
+- JSR: `1.2.2/runtime/acp/fronts.ts` and `3.0.4/runtime/acp/fronts.ts`
+  both contain `claude-agent-acp@~0.113.0`; the published adapter command
+  prints `0.113.0` from a clean directory.
+- Deno 2.9.8 skips versions younger than a default minimum age: a fresh
+  `^1` resolved 1.2.1 minutes after publish and 1.2.2 with
+  `--min-dep-age=0` (with `--min-dep-age=60` still 1.2.1). Consumers get
+  1.2.2 once it ages past that limit, or at once with `--min-dep-age=0`.
+
+Original plan:
+
 
 Branches: `claude/claude-acp-front-exports-4903e6` (3.x, from `main`
 3.0.3) and `claude/claude-acp-front-exports-1x` (from tag `v1.2.1`). Both
@@ -165,6 +186,7 @@ passed).
 
 - 2026-11-29: the claude front runs the adapter's package `bin` (`deno run -A --no-config npm:@agentclientprotocol/claude-agent-acp@…`), not a deep import and not `serveAcp`.
 - 2026-11-29: adapter version is a minor pin `~0.113.0`; FR-L46's open `0.x` range is dropped for the Claude front.
+- 2026-11-29: "do it all yourself" — the session runs the release (fast-forward `main`, tag and publish 1.2.2) instead of handing it to the operator.
 
 ## Follow-ups
 
@@ -173,8 +195,8 @@ passed).
 ## Status
 
 - State: done
-- Needs from the operator: the release itself — merge the 3.x branch into `main` (CI publishes 3.0.4) and publish 1.2.2 by hand, per "Release steps"
-- Not verified: the ratatoskr lock-refresh recipe; the other Claude ACP e2e files (content, resume, retry, capabilities, commands) under a real login
-- Branch: claude/claude-acp-front-exports-4903e6 (3.x) and claude/claude-acp-front-exports-1x (1.x); committed; pushed (2718f47 / 27c9fff) — this status commit is local only; not merged. The 1.x copy of this task file shows an older status
-- Told directly by the operator: variant = run the adapter bin; version = minor pin ~0.113.0
-- Updated: 2026-11-29 19:13 EET
+- Needs from the operator: nothing
+- Not verified: the ratatoskr lock refresh to 1.2.2; the other Claude ACP e2e files (content, resume, retry, capabilities, commands) under a real login; the exact default of Deno's minimum dependency age
+- Branch: claude/claude-acp-front-exports-4903e6 fast-forwarded into `main` and released as v3.0.4; claude/claude-acp-front-exports-1x pushed with tag v1.2.2 (not merged anywhere — 1.x has no long-lived branch); this status commit goes to `main` too. The 1.x copy of this task file shows an older status
+- Told directly by the operator: variant = run the adapter bin; version = minor pin ~0.113.0; run the release yourself
+- Updated: 2026-11-29 20:59 EET
