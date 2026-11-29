@@ -134,7 +134,9 @@ Done 2026-11-29 by the session on the operator's word ("do it all
 yourself"):
 
 - 3.x: `main` had no foreign commits; fast-forwarded `origin/main` to
-  150cb03; CI run 46297612143 green, released `v3.0.4` (d5bfe41), JSR
+  150cb03 by pushing the branch to `main` from this worktree (chosen over
+  the planned `git switch main` in the shared checkout: same result, no
+  merge commit, the checkout other sessions use stays untouched); CI run 46297612143 green, released `v3.0.4` (d5bfe41), JSR
   `latest` = 3.0.4.
 - 1.x: `chore(release): 1.2.2` (68fac92; changelog links filled in by
   hand — local standard-version leaves them empty), `deno task check`

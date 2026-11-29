@@ -261,11 +261,28 @@ a `!` commit, which is why leaving that series took one deliberate
   `export const FOO: string = "..."` — not `export const FOO = "..."`. The
   rule only fires on `deno publish --dry-run`; `deno task check` runs the
   dry-run last.
+- Deno 2.9 skips versions younger than a default minimum age, so a range
+  such as `^1` keeps resolving the previous release for a while after a
+  publish. To check that consumers can get a fresh release, resolve it
+  with `--min-dep-age=0` (an empty `DENO_DIR` alone still returns the old
+  version).
 
 ## JSR Trusted Publisher
 
 Linked to `korchasa/ai-ide-cli` on JSR. If publishing starts failing with
 an authorization error, check https://jsr.io/@korchasa/ai-ide-cli/settings.
+
+CI publishes only from `main` (OIDC). A release on an older major line
+(e.g. 1.x from a branch cut at its last tag) is cut by hand:
+- `deno task release --release-as <ver>` run locally leaves the new
+  CHANGELOG entry's compare and commit links empty (`///compare/…`, bare
+  hashes), because the URL template has no host off CI. Fill them in to
+  match the earlier entries before tagging. The same run adds
+  `standard-version` to `deno.lock`; drop that change.
+- `deno publish` without a token needs a TTY for its browser approval: a
+  non-interactive shell fails with `No means to authenticate`. Run it in
+  an interactive terminal and let the operator approve the printed
+  `jsr.io/auth?code=…` link.
 
 ## Shared Checkout
 
