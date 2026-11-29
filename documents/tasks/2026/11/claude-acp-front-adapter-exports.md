@@ -1,7 +1,7 @@
 ---
 date: "2026-11-29"
-status: to do
-implements: []
+status: in progress
+implements: [FR-L39, FR-L46]
 tags: [acp, claude, front, release]
 related_tasks: []
 # Manager's task file (another repository):
@@ -86,14 +86,14 @@ engine `flowai-workflow` 0.16.0 runs every agent through this front.
 
 ## Definition of Done
 
-- [ ] Variants presented to the operator; the chosen one recorded under
+- [x] Variants presented to the operator; the chosen one recorded under
       `Told directly by the operator`.
-- [ ] A test fails on the current front for the reason above and passes
+- [x] A test fails on the current front for the reason above and passes
       after the fix (name the test).
 - [ ] The front starts a real Claude session (`deno task e2e:claude` or the
       smoke script; state which, with output).
-- [ ] `deno task check` green on every branch the fix lands on.
-- [ ] Release steps for the operator written out: branch, version, exact
+- [x] `deno task check` green on every branch the fix lands on.
+- [x] Release steps for the operator written out: branch, version, exact
       `deno publish` / merge commands, which consumers pick it up
       (`flowai-workflow` `^1` lock).
 - [ ] Fix branch(es) pushed to `origin` (never `main`).
@@ -119,6 +119,39 @@ Variant chosen: run the adapter's package `bin`, minor pinned `~0.113.0`.
    SDS `fronts.ts` entry, README, `runtime/AGENTS.md`.
 5. Same change on 1.x: branch from `v1.2.1`, version 1.2.2.
 
+## Release steps (for the operator)
+
+Branches: `claude/claude-acp-front-exports-4903e6` (3.x, from `main`
+3.0.3) and `claude/claude-acp-front-exports-1x` (from tag `v1.2.1`). Both
+hold the same fix commit; `deno task check` green on both (826 / 799
+passed).
+
+1. Push both branches (refused to the session by the auto-mode guard):
+   `git -C /Users/korchasa/www/flowai/ai-ide-cli push -u origin claude/claude-acp-front-exports-4903e6 claude/claude-acp-front-exports-1x`
+2. 3.x: `main` is a shared checkout — first `git log --oneline @{u}..HEAD`
+   there and name foreign commits. Then
+   `git switch main && git pull --ff-only && git merge --ff-only claude/claude-acp-front-exports-4903e6 && git push origin main`.
+   CI sees the `fix(acp)` commit, bumps to 3.0.4, tags, publishes to JSR.
+3. 1.x (manual, CI publishes only from `main`):
+   - `git -C /Users/korchasa/www/flowai/ai-ide-cli worktree add ../ai-ide-cli-1x claude/claude-acp-front-exports-1x && cd ../ai-ide-cli-1x`
+   - `deno task release --release-as 1.2.2` → commit
+     `chore(release): 1.2.2` (deno.json + CHANGELOG; dry-run verified).
+     It also writes `standard-version` into `deno.lock`: drop that with
+     `git checkout -- deno.lock`.
+   - `deno task check`
+   - `git tag -a v1.2.2 -m "Release v1.2.2" && git push origin claude/claude-acp-front-exports-1x v1.2.2`
+   - `deno publish` (browser auth as a `@korchasa` scope member).
+   - Check: `https://jsr.io/@korchasa/ai-ide-cli/1.2.2/runtime/acp/fronts.ts`
+     contains `claude-agent-acp@~0.113.0`.
+4. Consumers: `flowai-workflow` 0.16.0 depends on
+   `jsr:@korchasa/ai-ide-cli@^1`, so no flowai-workflow release is
+   needed. Each consumer lock pins the old 1.x (ratatoskr: 1.0.0) and must
+   re-resolve it to 1.2.2 — e.g. drop the `jsr:@korchasa/ai-ide-cli@^1`
+   specifier and `@korchasa/ai-ide-cli@1.0.0` package entries from its
+   `deno.lock` and re-cache (unverified here: ratatoskr is not edited by
+   this session). The front itself needs no lock: it runs with
+   `--no-config` and resolves `~0.113.0` on first start.
+
 ## Told directly by the operator
 
 - 2026-11-29: the claude front runs the adapter's package `bin` (`deno run -A --no-config npm:@agentclientprotocol/claude-agent-acp@…`), not a deep import and not `serveAcp`.
@@ -131,8 +164,8 @@ Variant chosen: run the adapter's package `bin`, minor pinned `~0.113.0`.
 ## Status
 
 - State: blocked on operator
-- Needs from the operator: choose how the claude front loads the adapter (pin ~0.102.0 deep import / run the package bin / public `serveAcp`) and the version policy (minor pin vs open `0.x`, FR-L46)
-- Not verified: no real Claude session started yet on any variant (only `--version` probes)
-- Branch: claude/claude-acp-front-exports-4903e6; task file committed; not pushed; not merged
-- Told directly by the operator: nothing
-- Updated: 2026-11-29 18:46 EET
+- Needs from the operator: (1) push both fix branches — `git push` was refused to this session by the auto-mode guard; (2) run the real-session ACP e2e with a real Claude login (`CLAUDE_CODE_OAUTH_TOKEN` from ratatoskr/.env) — reading that file was refused to this session, and this session's own Claude has no stored login, so every adapter (0.92 / 0.102 / 0.113 alike) answers `Authentication required` here
+- Not verified: a real Claude turn through the fixed front (only `--version` start, `fetchCommands` and the handshake passed here); the ratatoskr lock-refresh recipe
+- Branch: claude/claude-acp-front-exports-4903e6 (3.x) and claude/claude-acp-front-exports-1x (1.x); committed; not pushed; not merged
+- Told directly by the operator: variant = run the adapter bin; version = minor pin ~0.113.0
+- Updated: 2026-11-29 19:04 EET
