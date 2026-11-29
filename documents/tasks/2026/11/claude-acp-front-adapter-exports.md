@@ -100,9 +100,29 @@ engine `flowai-workflow` 0.16.0 runs every agent through this front.
 
 ## Solution
 
-To be filled after the operator picks a variant.
+Variant chosen: run the adapter's package `bin`, minor pinned `~0.113.0`.
+
+1. `runtime/acp/fronts.ts`: claude launcher = `<deno> run -A --no-config
+   npm:@agentclientprotocol/claude-agent-acp@~0.113.0` (`CLAUDE_ADAPTER`,
+   the only copy of the version). `--no-config` → no caller / repo
+   `deno.json` or `deno.lock` picks another adapter.
+2. Delete `runtime/acp/fronts/claude.ts` and the `deno.json` import
+   (lock prunes itself).
+3. Tests: `e2e/acp_claude_front_start_e2e_test.ts::e2e acp/claude front
+   starts without this repository's lock` (RED on the old front with
+   `ERR_PACKAGE_PATH_NOT_EXPORTED`); `runtime/acp/fronts_test.ts::Claude
+   front runs the adapter package bin outside any deno.json` and
+   `::Claude front pins the adapter minor`. `e2e/_helpers.ts` gains
+   `e2eRuntimeSelected` (shared by both gates). `acp_retry_e2e_test.ts`
+   wraps `getAcpFront("claude")` instead of the deleted entry.
+4. Docs: FR-L46 gets the Claude exception, FR-L39 criterion renamed,
+   SDS `fronts.ts` entry, README, `runtime/AGENTS.md`.
+5. Same change on 1.x: branch from `v1.2.1`, version 1.2.2.
 
 ## Told directly by the operator
+
+- 2026-11-29: the claude front runs the adapter's package `bin` (`deno run -A --no-config npm:@agentclientprotocol/claude-agent-acp@…`), not a deep import and not `serveAcp`.
+- 2026-11-29: adapter version is a minor pin `~0.113.0`; FR-L46's open `0.x` range is dropped for the Claude front.
 
 ## Follow-ups
 
