@@ -11,7 +11,8 @@
  *
  *   deno run -A e2e/_acp_retry_wrapper.ts \
  *     --counter /tmp/acp-retry-counter \
- *     -- "$(which deno)" run -A runtime/acp/fronts/claude.ts
+ *     -- "$(which deno)" run -A --no-config \
+ *        npm:@agentclientprotocol/claude-agent-acp@~0.113.0
  *
  * Pure: side effects are limited to the counter file + child-process
  * stdio inheritance on attempt 2+. Not part of the published package

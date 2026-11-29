@@ -2171,13 +2171,19 @@ stable — never renumber on move.
         Test: `runtime/acp/client_test.ts::AcpStdioClient routes responses by id`.
   - [x] Launcher registry `runtime/acp/fronts.ts` wires Claude to
         `@agentclientprotocol/claude-agent-acp` and Codex to
-        `@agentclientprotocol/codex-acp`, each declared in `deno.json` as a
-        range rather than a pin (FR-L46; both `pilot: true` via
-        `deno run` on a bundled entry module, no `npx`); OpenCode
+        `@agentclientprotocol/codex-acp` (FR-L46 versions; both
+        `pilot: true`, no `npx`: Claude via `deno run --no-config` on the
+        adapter's package bin, Codex via `deno run` on a bundled entry
+        module); OpenCode
         delegates to the locally-installed
         `opencode acp` binary (`pilot: true`); Cursor entry
         (`cursor-agent acp`) stays `pilot: false`.
-        Test: `runtime/acp/fronts_test.ts::Claude front runs its entry module under the current Deno binary`.
+        Test: `runtime/acp/fronts_test.ts::Claude front runs the adapter package bin outside any deno.json`.
+  - [x] The Claude front starts as a JSR consumer runs it — without this
+        repository's lock, whatever the adapter's `exports` map holds
+        (0.103.0+ dropped `./*`, which broke the former deep import of
+        `dist/index.js` with `ERR_PACKAGE_PATH_NOT_EXPORTED`).
+        Test: `e2e/acp_claude_front_start_e2e_test.ts::e2e acp/claude front starts without this repository's lock`.
   - [x] The Deno CLI that runs the npm fronts is `Deno.execPath()` only
         when that path IS a Deno CLI (`deno`, `deno.exe`); inside a
         `deno compile` consumer it is the bare `deno`, resolved on PATH
@@ -2829,11 +2835,21 @@ runs); OpenCode and Codex dispatch at completion time.
         Claude-only traffic switch`. Caller override is structural —
         `runtime/acp/handshake.ts` spreads `opts.env` over `front.env`.
 
-### 3.44 FR-L46: ACP Front Versions Are Ranges, Not Pins
+### 3.44 FR-L46: ACP Front Versions: Codex a Range, Claude a Minor Pin
 
-- **Description:** The two npm-shipped ACP fronts are declared in
-  `deno.json` as semver ranges — `@agentclientprotocol/claude-agent-acp@0.x`
-  and `@agentclientprotocol/codex-acp@^2.0.1` — never as exact versions.
+- **Claude exception (2026-11-29).** The Claude adapter
+  `@agentclientprotocol/claude-agent-acp` is `0.y`: every minor may
+  break, and 0.103.0 did — it narrowed `exports` and broke every
+  release of this library at once, because JSR consumers resolve the
+  front without this repo's lock. Upstream ships a minor almost daily
+  (0.103–0.113 in 16 days). So the Claude front pins the MINOR —
+  `~0.N.P` in `runtime/acp/fronts.ts`, the only copy — and takes its
+  patches only. A newer minor is a release here, after
+  `deno task e2e:claude` passes on it. Everything below applies to the
+  Codex front.
+- **Description:** The Codex ACP front is declared in
+  `deno.json` as a semver range — `@agentclientprotocol/codex-acp@^2.0.1` —
+  never as an exact version.
   The declared version is a FLOOR: the lowest release whose ACP contract
   this library is verified against. There is no ceiling below the next
   major. A consumer therefore adopts a newer front, and the newer IDE core
@@ -2890,10 +2906,12 @@ runs); OpenCode and Codex dispatch at completion time.
   superset, not a break.
 - **Dep:** FR-L39 (ACP transport), FR-L43 (front currency).
 - **Acceptance criteria:**
-  - [x] `deno.json` declares both fronts as ranges, and a regression test
-        asserts the FORM of the specifier (so it carries no version number
-        of its own). Test: `runtime/acp/fronts_test.ts::front specifiers
-        are open ranges, not exact pins`.
+  - [x] `deno.json` declares the codex front as a range, and a regression
+        test asserts the FORM of the specifier (so it carries no version
+        number of its own). Test: `runtime/acp/fronts_test.ts::front
+        specifiers are open ranges, not exact pins`.
+  - [x] The Claude front pins the adapter minor (`~0.N.P`). Test:
+        `runtime/acp/fronts_test.ts::Claude front pins the adapter minor`.
   - [x] Both fronts at the top of their ranges negotiate
         `protocolVersion: 1`, advertise `agentCapabilities.loadSession`,
         and declare the `mode`, `model` and `thought_level` config
