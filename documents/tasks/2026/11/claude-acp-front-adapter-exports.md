@@ -90,8 +90,16 @@ engine `flowai-workflow` 0.16.0 runs every agent through this front.
       `Told directly by the operator`.
 - [x] A test fails on the current front for the reason above and passes
       after the fix (name the test).
-- [ ] The front starts a real Claude session (`deno task e2e:claude` or the
+- [x] The front starts a real Claude session (`deno task e2e:claude` or the
       smoke script; state which, with output).
+      Evidence (run by the manager session, 2026-11-29, with
+      `CLAUDE_CODE_OAUTH_TOKEN` from ratatoskr/.env):
+      `NO_COLOR=1 E2E=1 E2E_RUNTIMES=claude deno test -A --no-check e2e/acp_claude_front_start_e2e_test.ts e2e/acp_claude_smoke_e2e_test.ts`
+      — on `claude/claude-acp-front-exports-4903e6` (afbd773): front start
+      ok (277ms), `e2e acp/claude/transport=acp returns ok ... ok (5s)`,
+      `ok | 2 passed | 0 failed (9s)`, exit 0; on
+      `claude/claude-acp-front-exports-1x` (27c9fff): same two tests ok
+      (307ms, 6s), `2 passed | 0 failed (9s)`, exit 0.
 - [x] `deno task check` green on every branch the fix lands on.
 - [x] Release steps for the operator written out: branch, version, exact
       `deno publish` / merge commands, which consumers pick it up
@@ -164,8 +172,8 @@ passed).
 ## Status
 
 - State: blocked on operator
-- Needs from the operator: (1) push both fix branches — `git push` was refused to this session by the auto-mode guard; (2) run the real-session ACP e2e with a real Claude login (`CLAUDE_CODE_OAUTH_TOKEN` from ratatoskr/.env) — reading that file was refused to this session, and this session's own Claude has no stored login, so every adapter (0.92 / 0.102 / 0.113 alike) answers `Authentication required` here
-- Not verified: a real Claude turn through the fixed front (only `--version` start, `fetchCommands` and the handshake passed here); the ratatoskr lock-refresh recipe
-- Branch: claude/claude-acp-front-exports-4903e6 (3.x) and claude/claude-acp-front-exports-1x (1.x); committed; not pushed; not merged
+- Needs from the operator: push both fix branches (`git -C /Users/korchasa/www/flowai/ai-ide-cli push -u origin claude/claude-acp-front-exports-4903e6 claude/claude-acp-front-exports-1x`) — refused to this session by the auto-mode guard; then the release steps above
+- Not verified: the ratatoskr lock-refresh recipe; the other Claude ACP e2e files (content, resume, retry, capabilities, commands) under a real login — the manager ran only the start + smoke tests
+- Branch: claude/claude-acp-front-exports-4903e6 (3.x) and claude/claude-acp-front-exports-1x (1.x); committed; not pushed; not merged. The 1.x copy of this task file still shows the previous status
 - Told directly by the operator: variant = run the adapter bin; version = minor pin ~0.113.0
-- Updated: 2026-11-29 19:04 EET
+- Updated: 2026-11-29 19:06 EET
